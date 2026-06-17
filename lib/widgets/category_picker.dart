@@ -1,0 +1,347 @@
+import 'package:flutter/material.dart';
+import '../constants/expense_categories.dart';
+
+class CategoryPickerField extends StatelessWidget {
+  const CategoryPickerField({
+    super.key,
+    required this.customCategories,
+    required this.selectedCategory,
+    required this.onChanged,
+    required this.onCreateCategory,
+  });
+
+  final List<String> customCategories;
+  final String selectedCategory;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String> onCreateCategory;
+
+  Future<void> _openPicker(BuildContext context) async {
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => _CategoryPickerSheet(
+        selectedCategory: selectedCategory,
+        customCategories: customCategories,
+        onCreateCategory: onCreateCategory,
+      ),
+    );
+
+    if (picked != null) onChanged(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = ExpenseCategories.colorFor(selectedCategory);
+    final isCustom = !ExpenseCategories.isPredefined(selectedCategory);
+
+    return InkWell(
+      onTap: () => _openPicker(context),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: isDark ? 0.2 : 0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                ExpenseCategories.iconFor(selectedCategory),
+                size: 20,
+                color: accent,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Categoria',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    selectedCategory,
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                  if (isCustom)
+                    Text(
+                      'Categoria personalizada',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryPickerSheet extends StatefulWidget {
+  const _CategoryPickerSheet({
+    required this.selectedCategory,
+    required this.customCategories,
+    required this.onCreateCategory,
+  });
+
+  final String selectedCategory;
+  final List<String> customCategories;
+  final ValueChanged<String> onCreateCategory;
+
+  @override
+  State<_CategoryPickerSheet> createState() => _CategoryPickerSheetState();
+}
+
+class _CategoryPickerSheetState extends State<_CategoryPickerSheet> {
+  final _customController = TextEditingController();
+  bool _showCustomInput = false;
+  String? _customError;
+
+  @override
+  void dispose() {
+    _customController.dispose();
+    super.dispose();
+  }
+
+  void _createCategory() {
+    final name = _customController.text.trim();
+    if (name.isEmpty) {
+      setState(() => _customError = 'Digite o nome da categoria');
+      return;
+    }
+    if (ExpenseCategories.isPredefined(name) || widget.customCategories.contains(name)) {
+      setState(() => _customError = 'Essa categoria já existe');
+      return;
+    }
+
+    widget.onCreateCategory(name);
+    Navigator.pop(context, name);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surface = isDark ? const Color(0xFF1E293B) : Colors.white;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: Container(
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Escolha a categoria',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
+                ),
+              ),
+              const SizedBox(height: 16),
+              _CategoryGrid(
+                categories: ExpenseCategories.predefined,
+                selectedCategory: widget.selectedCategory,
+                isDark: isDark,
+              ),
+              if (widget.customCategories.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                Text(
+                  'Suas categorias',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                _CategoryGrid(
+                  categories: widget.customCategories,
+                  selectedCategory: widget.selectedCategory,
+                  isDark: isDark,
+                ),
+              ],
+              const SizedBox(height: 16),
+              if (!_showCustomInput)
+                OutlinedButton.icon(
+                  onPressed: () => setState(() {
+                    _showCustomInput = true;
+                    _customError = null;
+                  }),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Nova categoria'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    side: BorderSide(
+                      color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                    ),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                )
+              else ...[
+                TextField(
+                  controller: _customController,
+                  autofocus: true,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: 'Nome da categoria',
+                    hintText: 'Ex: Pets, Assinaturas...',
+                    errorText: _customError,
+                    prefixIcon: const Icon(Icons.edit_outlined),
+                  ),
+                  onChanged: (_) {
+                    if (_customError != null) setState(() => _customError = null);
+                  },
+                  onSubmitted: (_) => _createCategory(),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => setState(() {
+                          _showCustomInput = false;
+                          _customController.clear();
+                          _customError = null;
+                        }),
+                        child: const Text('Cancelar'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: _createCategory,
+                        child: const Text('Criar'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryGrid extends StatelessWidget {
+  const _CategoryGrid({
+    required this.categories,
+    required this.selectedCategory,
+    required this.isDark,
+  });
+
+  final List<String> categories;
+  final String selectedCategory;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        childAspectRatio: 2.4,
+      ),
+      itemCount: categories.length,
+      itemBuilder: (context, index) {
+        final category = categories[index];
+        final selected = category == selectedCategory;
+        final accent = ExpenseCategories.colorFor(category);
+
+        return Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => Navigator.pop(context, category),
+            borderRadius: BorderRadius.circular(14),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: selected
+                    ? accent.withValues(alpha: isDark ? 0.25 : 0.12)
+                    : (isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC)),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: selected
+                      ? accent
+                      : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+                  width: selected ? 1.5 : 1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    ExpenseCategories.iconFor(category),
+                    size: 20,
+                    color: selected ? accent : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      category,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                        color: selected
+                            ? (isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A))
+                            : (isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569)),
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (selected) Icon(Icons.check_circle, size: 18, color: accent),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
