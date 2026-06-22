@@ -13,6 +13,18 @@ class Expense {
     required this.description,
   });
 
-  String get formattedValue => 'R\$ ${value.toStringAsFixed(2).replaceAll('.', ',')}';
+  String get formattedValue => formatCurrency(value);
   String get formattedDate => DateFormat('dd/MM/yyyy').format(date);
+
+  static String formatCurrency(double value) {
+    return 'R\$ ${value.toStringAsFixed(2).replaceAll('.', ',')}';
+  }
+
+  static double? parseValue(String value) {
+    final sanitized = value.trim().replaceAll(RegExp(r'[^0-9,.]'), '');
+    final normalized = sanitized.contains(',')
+        ? sanitized.replaceAll('.', '').replaceAll(',', '.')
+        : sanitized;
+    return double.tryParse(normalized);
+  }
 }

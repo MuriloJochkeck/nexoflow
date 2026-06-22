@@ -22,6 +22,13 @@ class _AddScreenState extends State<AddScreen> {
   DateTime _selectedDate = DateTime.now();
 
   @override
+  void dispose() {
+    _valueController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final provider = Provider.of<AppProvider>(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -47,7 +54,7 @@ class _AddScreenState extends State<AddScreen> {
                 Expanded(
                   child: StatCard(
                     label: 'Gastos este mês',
-                    value: 'R\$ ${provider.totalExpensesThisMonth.toStringAsFixed(2).replaceAll('.', ',')}',
+                    value: Expense.formatCurrency(provider.totalExpensesThisMonth),
                     icon: Icons.payments_outlined,
                     accentColor: AppColors.expense,
                   ),
@@ -88,7 +95,11 @@ class _AddScreenState extends State<AddScreen> {
                           prefixIcon: Icon(Icons.payments_outlined),
                         ),
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        validator: (value) => value!.isEmpty ? 'Campo obrigatório' : null,
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) return 'Campo obrigatório';
+                          if (Expense.parseValue(value) == null) return 'Digite um valor válido';
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 16),
                       CategoryPickerField(
@@ -104,53 +115,15 @@ class _AddScreenState extends State<AddScreen> {
                           labelText: 'Descrição',
                           prefixIcon: Icon(Icons.description_outlined),
                         ),
-                        validator: (value) => value!.isEmpty ? 'Campo obrigatório' : null,
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) return 'Campo obrigatório';
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 16),
-                      InkWell(
-                        onTap: () async {
-                          final date = await showDatePicker(
-                            context: context,
-                            initialDate: _selectedDate,
-                            firstDate: DateTime(2020),
-                            lastDate: DateTime(2030),
-                          );
-                          if (date != null) setState(() => _selectedDate = date);
-                        },
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.calendar_today_outlined,
-                                size: 20,
-                                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-                              ),
-                              const SizedBox(width: 12),
-                              Text(
-                                '${_selectedDate.day.toString().padLeft(2, '0')}/${_selectedDate.month.toString().padLeft(2, '0')}/${_selectedDate.year}',
-                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
-                              ),
-                              const Spacer(),
-                              Text(
-                                'Alterar',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                      _DatePickerField(
+                        selectedDate: _selectedDate,
+                        onChanged: (date) => setState(() => _selectedDate = date),
                       ),
                       const SizedBox(height: 24),
                       ElevatedButton.icon(
@@ -175,10 +148,10 @@ class _AddScreenState extends State<AddScreen> {
     final provider = Provider.of<AppProvider>(context, listen: false);
 
     final expense = Expense(
-      value: double.parse(_valueController.text.replaceAll(',', '.')),
+      value: Expense.parseValue(_valueController.text)!,
       category: _selectedCategory,
       date: _selectedDate,
-      description: _descriptionController.text,
+      description: _descriptionController.text.trim(),
     );
     provider.addExpense(expense);
 
@@ -196,6 +169,67 @@ class _AddScreenState extends State<AddScreen> {
             Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
             SizedBox(width: 10),
             Text('Gasto adicionado com sucesso!'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DatePickerField extends StatelessWidget {
+  const _DatePickerField({
+    required this.selectedDate,
+    required this.onChanged,
+  });
+
+  final DateTime selectedDate;
+  final ValueChanged<DateTime> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return InkWell(
+      onTap: () async {
+        final date = await showDatePicker(
+          context: context,
+          initialDate: selectedDate,
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+        );
+        if (date != null) onChanged(date);
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.calendar_today_outlined,
+              size: 20,
+              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              '${selectedDate.day.toString().padLeft(2, '0')}/${selectedDate.month.toString().padLeft(2, '0')}/${selectedDate.year}',
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+            ),
+            const Spacer(),
+            Text(
+              'Alterar',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
           ],
         ),
       ),

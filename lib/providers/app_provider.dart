@@ -32,6 +32,31 @@ class AppProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void updateExpense(Expense currentExpense, Expense updatedExpense) {
+    final index = _expenses.indexOf(currentExpense);
+    if (index == -1) return;
+
+    _expenses[index] = updatedExpense;
+    if (!ExpenseCategories.isPredefined(updatedExpense.category)) {
+      addCustomCategory(updatedExpense.category);
+    }
+    notifyListeners();
+  }
+
+  void removeExpense(Expense expense) {
+    _expenses.remove(expense);
+    notifyListeners();
+  }
+
+  List<Expense> get expensesThisMonth {
+    final now = DateTime.now();
+    final monthlyExpenses = _expenses
+        .where((e) => e.date.year == now.year && e.date.month == now.month)
+        .toList()
+      ..sort((a, b) => b.date.compareTo(a.date));
+    return monthlyExpenses;
+  }
+
   void toggleTheme() {
     _isDarkMode = !_isDarkMode;
     notifyListeners();
