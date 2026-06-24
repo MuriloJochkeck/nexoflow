@@ -1,50 +1,73 @@
 import 'package:flutter/material.dart';
 import '../constants/expense_categories.dart';
+import '../database/expense_dao.dart';
 import '../models/expense.dart';
 
 class AppProvider with ChangeNotifier {
-  final List<Expense> _expenses = [
-    Expense(value: 50.0, category: 'Alimentação', date: DateTime.now(), description: 'Jantar'),
-    Expense(value: 20.0, category: 'Transporte', date: DateTime.now(), description: 'Ônibus'),
-    Expense(value: 100.0, category: 'Lazer', date: DateTime.now().subtract(const Duration(days: 2)), description: 'Cinema'),
-  ];
-  final List<String> _customCategories = [];
+  final ExpenseDao _expenseDao = ExpenseDao();
+  final CustomCategoryDao _customCategoryDao = CustomCategoryDao();
+
+  List<Expense> _expenses = [];
+  List<String> _customCategories = [];
   bool _isDarkMode = false;
+  bool _isLoading = true;
 
   List<Expense> get expenses => _expenses;
   List<String> get customCategories => List.unmodifiable(_customCategories);
   List<String> get allCategories => ExpenseCategories.allAvailable(_customCategories);
   bool get isDarkMode => _isDarkMode;
+  bool get isLoading => _isLoading;
 
-  void addCustomCategory(String name) {
+  AppProvider() {
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    _expenses = await _expenseDao.getAll();
+    _customCategories = await _customCategoryDao.getAll();
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> addCustomCategory(String name) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return;
     if (ExpenseCategories.isPredefined(trimmed) || _customCategories.contains(trimmed)) return;
+
+    await _customCategoryDao.insert(trimmed);
     _customCategories.add(trimmed);
     notifyListeners();
   }
 
-  void addExpense(Expense expense) {
-    _expenses.add(expense);
+  Future<void> addExpense(Expense expense) async {
+    final id = await _expenseDao.insert(expense);
+    _expenses.add(expense.copyWith(id: id));
+
     if (!ExpenseCategories.isPredefined(expense.category)) {
-      addCustomCategory(expense.category);
+      await addCustomCategory(expense.category);
     }
     notifyListeners();
   }
 
-  void updateExpense(Expense currentExpense, Expense updatedExpense) {
-    final index = _expenses.indexOf(currentExpense);
+  Future<void> updateExpense(Expense currentExpense, Expense updatedExpense) async {
+    final index = _expenses.indexWhere((e) => e.id == currentExpense.id);
     if (index == -1) return;
 
-    _expenses[index] = updatedExpense;
-    if (!ExpenseCategories.isPredefined(updatedExpense.category)) {
-      addCustomCategory(updatedExpense.category);
+    final toSave = updatedExpense.copyWith(id: currentExpense.id);
+    await _expenseDao.update(toSave);
+    _expenses[index] = toSave;
+
+    if (!ExpenseCategories.isPredefined(toSave.category)) {
+      await addCustomCategory(toSave.category);
     }
     notifyListeners();
   }
 
-  void removeExpense(Expense expense) {
-    _expenses.remove(expense);
+  Future<void> removeExpense(Expense expense) async {
+    if (expense.id != null) {
+      await _expenseDao.delete(expense.id!);
+    }
+    _expenses.removeWhere((e) => e.id == expense.id);
     notifyListeners();
   }
 
