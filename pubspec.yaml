@@ -51,9 +51,17 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons:
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
+flutter_launcher_icons:
+  android: true
+  ios: true
+  windows: 
+    generate: true
+  chromeos: true
+  image_path: "assets/icon/nexoflow.png"
 
 # The following section is specific to Flutter packages.
 flutter:
