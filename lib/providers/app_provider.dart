@@ -39,6 +39,34 @@ class AppProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> editCustomCategory(String oldName, String newName) async {
+    final trimmedOld = oldName.trim();
+    final trimmedNew = newName.trim();
+    if (trimmedOld == trimmedNew || trimmedNew.isEmpty) return;
+    if (ExpenseCategories.isPredefined(trimmedNew) || _customCategories.contains(trimmedNew)) return;
+
+    await _customCategoryDao.update(trimmedOld, trimmedNew);
+    await _expenseDao.updateCategory(trimmedOld, trimmedNew);
+    
+    final index = _customCategories.indexOf(trimmedOld);
+    if (index != -1) {
+      _customCategories[index] = trimmedNew;
+    }
+    
+    for (int i = 0; i < _expenses.length; i++) {
+      if (_expenses[i].category == trimmedOld) {
+        _expenses[i] = _expenses[i].copyWith(category: trimmedNew);
+      }
+    }
+    notifyListeners();
+  }
+
+  Future<void> deleteCustomCategory(String name) async {
+    await _customCategoryDao.delete(name);
+    _customCategories.remove(name);
+    notifyListeners();
+  }
+
   Future<void> addExpense(Expense expense) async {
     final id = await _expenseDao.insert(expense);
     _expenses.add(expense.copyWith(id: id));

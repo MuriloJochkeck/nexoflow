@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../constants/expense_categories.dart';
+import '../providers/app_provider.dart';
 
 class CategoryPickerField extends StatelessWidget {
   const CategoryPickerField({
@@ -8,12 +10,16 @@ class CategoryPickerField extends StatelessWidget {
     required this.selectedCategory,
     required this.onChanged,
     required this.onCreateCategory,
+    this.onEditCategory,
+    this.onDeleteCategory,
   });
 
   final List<String> customCategories;
   final String selectedCategory;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onCreateCategory;
+  final void Function(String, String)? onEditCategory;
+  final void Function(String)? onDeleteCategory;
 
   Future<void> _openPicker(BuildContext context) async {
     final picked = await showModalBottomSheet<String>(
@@ -24,6 +30,8 @@ class CategoryPickerField extends StatelessWidget {
         selectedCategory: selectedCategory,
         customCategories: customCategories,
         onCreateCategory: onCreateCategory,
+        onEditCategory: onEditCategory,
+        onDeleteCategory: onDeleteCategory,
       ),
     );
 
@@ -106,11 +114,15 @@ class _CategoryPickerSheet extends StatefulWidget {
     required this.selectedCategory,
     required this.customCategories,
     required this.onCreateCategory,
+    this.onEditCategory,
+    this.onDeleteCategory,
   });
 
   final String selectedCategory;
   final List<String> customCategories;
   final ValueChanged<String> onCreateCategory;
+  final void Function(String, String)? onEditCategory;
+  final void Function(String)? onDeleteCategory;
 
   @override
   State<_CategoryPickerSheet> createState() => _CategoryPickerSheetState();
@@ -133,7 +145,8 @@ class _CategoryPickerSheetState extends State<_CategoryPickerSheet> {
       setState(() => _customError = 'Digite o nome da categoria');
       return;
     }
-    if (ExpenseCategories.isPredefined(name) || widget.customCategories.contains(name)) {
+    final provider = Provider.of<AppProvider>(context, listen: false);
+    if (ExpenseCategories.isPredefined(name) || provider.customCategories.contains(name)) {
       setState(() => _customError = 'Essa categoria já existe');
       return;
     }
@@ -144,6 +157,8 @@ class _CategoryPickerSheetState extends State<_CategoryPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<AppProvider>(context);
+    final currentCustomCategories = provider.customCategories;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surface = isDark ? const Color(0xFF1E293B) : Colors.white;
 
@@ -185,7 +200,7 @@ class _CategoryPickerSheetState extends State<_CategoryPickerSheet> {
                 selectedCategory: widget.selectedCategory,
                 isDark: isDark,
               ),
-              if (widget.customCategories.isNotEmpty) ...[
+              if (currentCustomCategories.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 Text(
                   'Suas categorias',
@@ -197,9 +212,11 @@ class _CategoryPickerSheetState extends State<_CategoryPickerSheet> {
                 ),
                 const SizedBox(height: 10),
                 _CategoryGrid(
-                  categories: widget.customCategories,
+                  categories: currentCustomCategories,
                   selectedCategory: widget.selectedCategory,
                   isDark: isDark,
+                  onEditCategory: widget.onEditCategory,
+                  onDeleteCategory: widget.onDeleteCategory,
                 ),
               ],
               const SizedBox(height: 16),
@@ -271,11 +288,100 @@ class _CategoryGrid extends StatelessWidget {
     required this.categories,
     required this.selectedCategory,
     required this.isDark,
+    this.onEditCategory,
+    this.onDeleteCategory,
   });
 
   final List<String> categories;
   final String selectedCategory;
   final bool isDark;
+  final void Function(String, String)? onEditCategory;
+  final void Function(String)? onDeleteCategory;
+
+  void _showCategoryOptions(BuildContext context, String category) {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.edit_outlined),
+              title: const Text('Editar categoria'),
+              onTap: () {
+                Navigator.pop(context);
+                _showEditCategoryDialog(context, category);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline, color: Colors.red),
+              title: const Text('Excluir categoria', style: TextStyle(color: Colors.red)),
+              onTap: () {
+                Navigator.pop(context);
+                _showDeleteConfirm(context, category);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showDeleteConfirm(BuildContext context, String category) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Excluir categoria?'),
+        content: Text('Tem certeza que deseja excluir a categoria "$category"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            onPressed: () {
+              if (onDeleteCategory != null) onDeleteCategory!(category);
+              Navigator.pop(context);
+            },
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showEditCategoryDialog(BuildContext context, String category) {
+    final controller = TextEditingController(text: category);
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Editar categoria'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(labelText: 'Novo nome'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final newName = controller.text.trim();
+              if (newName.isNotEmpty && newName != category) {
+                if (onEditCategory != null) onEditCategory!(category, newName);
+              }
+              Navigator.pop(context);
+            },
+            child: const Text('Salvar'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -296,9 +402,13 @@ class _CategoryGrid extends StatelessWidget {
 
         return Material(
           color: Colors.transparent,
-          child: InkWell(
-            onTap: () => Navigator.pop(context, category),
-            borderRadius: BorderRadius.circular(14),
+          child: GestureDetector(
+            onLongPress: onEditCategory != null && onDeleteCategory != null
+                ? () => _showCategoryOptions(context, category)
+                : null,
+            child: InkWell(
+              onTap: () => Navigator.pop(context, category),
+              borderRadius: BorderRadius.circular(14),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -340,8 +450,9 @@ class _CategoryGrid extends StatelessWidget {
               ),
             ),
           ),
-        );
-      },
-    );
-  }
+        ),
+      );
+    },
+  );
+}
 }

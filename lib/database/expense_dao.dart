@@ -25,6 +25,16 @@ class ExpenseDao {
     return db.delete('expenses', where: 'id = ?', whereArgs: [id]);
   }
 
+  Future<int> updateCategory(String oldName, String newName) async {
+    final db = await dbHelper.database;
+    return db.update(
+      'expenses',
+      {'category': newName},
+      where: 'category = ?',
+      whereArgs: [oldName],
+    );
+  }
+
   Future<List<Expense>> getAll() async {
     final db = await dbHelper.database;
     final result = await db.query('expenses', orderBy: 'date DESC');
@@ -42,6 +52,21 @@ class CustomCategoryDao {
       {'name': name},
       conflictAlgorithm: ConflictAlgorithm.ignore,
     );
+  }
+
+  Future<void> update(String oldName, String newName) async {
+    final db = await dbHelper.database;
+    await db.update(
+      'custom_categories',
+      {'name': newName},
+      where: 'name = ?',
+      whereArgs: [oldName],
+    );
+  }
+
+  Future<void> delete(String name) async {
+    final db = await dbHelper.database;
+    await db.delete('custom_categories', where: 'name = ?', whereArgs: [name]);
   }
 
   Future<List<String>> getAll() async {

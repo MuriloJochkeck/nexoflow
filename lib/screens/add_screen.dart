@@ -107,6 +107,18 @@ class _AddScreenState extends State<AddScreen> {
                         selectedCategory: _selectedCategory,
                         onChanged: (category) => setState(() => _selectedCategory = category),
                         onCreateCategory: provider.addCustomCategory,
+                        onEditCategory: (oldName, newName) {
+                          provider.editCustomCategory(oldName, newName);
+                          if (_selectedCategory == oldName) {
+                            setState(() => _selectedCategory = newName);
+                          }
+                        },
+                        onDeleteCategory: (category) {
+                          provider.deleteCustomCategory(category);
+                          if (_selectedCategory == category) {
+                            setState(() => _selectedCategory = ExpenseCategories.predefined.first);
+                          }
+                        },
                       ),
                       const SizedBox(height: 16),
                       TextFormField(
