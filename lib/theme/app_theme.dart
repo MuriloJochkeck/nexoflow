@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
 
+/// Definição centralizada de cores utilizadas em todo o aplicativo.
+/// Facilita a manutenção e garante consistência visual.
 class AppColors {
-  static const primary = Color(0xFF4F46E5);
-  static const primaryLight = Color(0xFF818CF8);
-  static const secondary = Color(0xFF06B6D4);
-  static const success = Color(0xFF10B981);
-  static const warning = Color(0xFFF59E0B);
-  static const expense = Color(0xFFEF4444);
+  // Cores principais da marca/aplicativo
+  static const primary = Color(0xFF4F46E5); // Indigo
+  static const primaryLight = Color(0xFF818CF8); // Indigo claro (usado no tema escuro)
+  static const secondary = Color(0xFF06B6D4); // Ciano
+  
+  // Cores semânticas para estados específicos
+  static const success = Color(0xFF10B981); // Verde (usado para saldo positivo, etc.)
+  static const warning = Color(0xFFF59E0B); // Laranja (usado para alertas)
+  static const expense = Color(0xFFEF4444); // Vermelho (usado para despesas)
 
+  /// Paleta de cores utilizada especificamente para gerar gráficos (como o de pizza).
+  /// Fornece um conjunto de cores vibrantes e distintas entre si.
   static const chartPalette = [
     Color(0xFF4F46E5),
     Color(0xFF06B6D4),
@@ -18,8 +25,11 @@ class AppColors {
   ];
 }
 
+/// Fornece as configurações globais de tema (Claro e Escuro) para o MaterialApp.
 class AppTheme {
+  /// Retorna as definições do Tema Claro.
   static ThemeData light() {
+    // Gera um esquema de cores padrão baseado na cor primária
     final scheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
       brightness: Brightness.light,
@@ -30,7 +40,9 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: const Color(0xFFF8FAFC),
+      scaffoldBackgroundColor: const Color(0xFFF8FAFC), // Fundo levemente acinzentado
+      
+      // Configuração global da barra superior (AppBar)
       appBarTheme: AppBarTheme(
         centerTitle: true,
         elevation: 0,
@@ -44,6 +56,8 @@ class AppTheme {
           letterSpacing: -0.3,
         ),
       ),
+      
+      // Estilo global dos cartões (Cards)
       cardTheme: CardThemeData(
         elevation: 0,
         color: Colors.white,
@@ -54,6 +68,8 @@ class AppTheme {
         ),
         margin: EdgeInsets.zero,
       ),
+      
+      // Estilo global de campos de texto e formulários
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
@@ -72,6 +88,8 @@ class AppTheme {
         ),
         labelStyle: const TextStyle(color: Color(0xFF64748B)),
       ),
+      
+      // Estilo global dos botões principais
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
@@ -82,6 +100,8 @@ class AppTheme {
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
+      
+      // Estilo dos botões segmentados (ex: botões de filtro)
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
           backgroundColor: WidgetStateProperty.resolveWith((states) {
@@ -98,6 +118,8 @@ class AppTheme {
           ),
         ),
       ),
+      
+      // Estilo da barra de navegação inferior (BottomNavigationBar / NavigationBar)
       navigationBarTheme: NavigationBarThemeData(
         elevation: 0,
         height: 72,
@@ -119,6 +141,8 @@ class AppTheme {
           );
         }),
       ),
+      
+      // Estilo das mensagens toast na parte inferior (SnackBar)
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -127,9 +151,10 @@ class AppTheme {
     );
   }
 
+  /// Retorna as definições do Tema Escuro.
   static ThemeData dark() {
     final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primaryLight,
+      seedColor: AppColors.primaryLight, // Usa cor mais clara no tema escuro para contraste
       brightness: Brightness.dark,
       primary: AppColors.primaryLight,
       secondary: AppColors.secondary,
@@ -138,7 +163,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: const Color(0xFF0F172A),
+      scaffoldBackgroundColor: const Color(0xFF0F172A), // Fundo azul escuro intenso
       appBarTheme: const AppBarTheme(
         centerTitle: true,
         elevation: 0,

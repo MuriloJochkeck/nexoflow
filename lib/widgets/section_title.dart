@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
+/// Widget reutilizável para padronizar os títulos das seções nas telas.
+/// Exibe um texto em negrito e, opcionalmente, um ícone à esquerda.
 class SectionTitle extends StatelessWidget {
   const SectionTitle({
     super.key,
@@ -35,6 +37,8 @@ class SectionTitle extends StatelessWidget {
   }
 }
 
+/// Widget de banner utilizado para exibir dicas, alertas ou insights financeiros.
+/// Apresenta um fundo com a cor primária translúcida e um ícone de lâmpada.
 class InsightBanner extends StatelessWidget {
   const InsightBanner({
     super.key,
@@ -78,6 +82,8 @@ class InsightBanner extends StatelessWidget {
   }
 }
 
+/// Cartão padronizado (Card) utilizado como container para exibir gráficos (Charts).
+/// Garante que todos os gráficos tenham o mesmo estilo de borda, padding e altura base.
 class ChartCard extends StatelessWidget {
   const ChartCard({
     super.key,

@@ -9,6 +9,7 @@ import '../widgets/category_picker.dart';
 import '../widgets/section_title.dart';
 import '../widgets/stat_card.dart';
 
+/// Tela que exibe o resumo financeiro, gráficos e histórico de despesas do usuário.
 class FinancialScreen extends StatelessWidget {
   const FinancialScreen({super.key});
 
@@ -216,6 +217,7 @@ class FinancialScreen extends StatelessWidget {
   }
 }
 
+/// Botão que abre a lista detalhada de despesas por categoria.
 class _ViewExpensesButton extends StatelessWidget {
   const _ViewExpensesButton({required this.textMuted});
 
@@ -265,6 +267,7 @@ class _ViewExpensesButton extends StatelessWidget {
   }
 }
 
+/// BottomSheet (painel inferior) que lista as categorias e o total gasto em cada uma delas.
 class _ExpenseCategorySheet extends StatelessWidget {
   const _ExpenseCategorySheet({required this.textMuted});
 
@@ -388,6 +391,7 @@ class _ExpenseCategorySheet extends StatelessWidget {
   }
 }
 
+/// BottomSheet que exibe as despesas individuais de uma categoria selecionada.
 class _CategoryExpensesSheet extends StatelessWidget {
   const _CategoryExpensesSheet({
     required this.category,
@@ -492,6 +496,7 @@ class _CategoryExpensesSheet extends StatelessWidget {
   }
 }
 
+/// BottomSheet (painel inferior) contendo o formulário para editar ou excluir uma despesa existente.
 class _ExpenseEditorSheet extends StatefulWidget {
   const _ExpenseEditorSheet({required this.expense});
 
@@ -632,6 +637,7 @@ class _ExpenseEditorSheetState extends State<_ExpenseEditorSheet> {
     );
   }
 
+  /// Valida o formulário e salva as alterações feitas na despesa no banco de dados.
   void _save(AppProvider provider) {
     if (!_formKey.currentState!.validate()) return;
 
@@ -650,6 +656,7 @@ class _ExpenseEditorSheetState extends State<_ExpenseEditorSheet> {
     );
   }
 
+  /// Exclui a despesa atual do banco de dados e da lista em memória.
   void _delete(AppProvider provider) {
     provider.removeExpense(widget.expense);
     Navigator.pop(context);
@@ -659,6 +666,7 @@ class _ExpenseEditorSheetState extends State<_ExpenseEditorSheet> {
   }
 }
 
+/// Componente de seleção de data reutilizável utilizado dentro do formulário de edição de despesas.
 class _EditorDateField extends StatelessWidget {
   const _EditorDateField({
     required this.selectedDate,

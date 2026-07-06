@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+/// Um cartão (Card) projetado para exibir estatísticas ou resumos financeiros de forma elegante.
+/// Usado comumente no topo das telas para destacar métricas principais.
 class StatCard extends StatelessWidget {
   const StatCard({
     super.key,
@@ -9,9 +11,16 @@ class StatCard extends StatelessWidget {
     required this.accentColor,
   });
 
+  /// O título ou rótulo da estatística (ex: "Total este mês").
   final String label;
+
+  /// O valor numérico ou texto em destaque (ex: "R$ 1.500,00").
   final String value;
+
+  /// O ícone representativo exibido no canto superior do cartão.
   final IconData icon;
+
+  /// A cor de destaque utilizada no ícone e no fundo translúcido dele.
   final Color accentColor;
 
   @override
@@ -24,6 +33,7 @@ class StatCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Container do ícone com fundo colorido translúcido
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
@@ -33,6 +43,8 @@ class StatCard extends StatelessWidget {
               child: Icon(icon, color: accentColor, size: 20),
             ),
             const SizedBox(height: 12),
+            
+            // Rótulo da estatística
             Text(
               label,
               style: TextStyle(
@@ -41,6 +53,8 @@ class StatCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
+            
+            // Valor em destaque
             Text(
               value,
               style: const TextStyle(
@@ -55,3 +69,4 @@ class StatCard extends StatelessWidget {
     );
   }
 }
+

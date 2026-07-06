@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../constants/expense_categories.dart';
 import '../providers/app_provider.dart';
 
+/// Widget customizado de formulário que simula um Dropdown para seleção de categorias.
+/// Ao ser clicado, abre um painel inferior (BottomSheet) rico para seleção e gerenciamento de categorias.
 class CategoryPickerField extends StatelessWidget {
   const CategoryPickerField({
     super.key,
@@ -21,6 +23,7 @@ class CategoryPickerField extends StatelessWidget {
   final void Function(String, String)? onEditCategory;
   final void Function(String)? onDeleteCategory;
 
+  /// Abre o painel inferior para seleção ou criação de categoria.
   Future<void> _openPicker(BuildContext context) async {
     final picked = await showModalBottomSheet<String>(
       context: context,
@@ -109,6 +112,7 @@ class CategoryPickerField extends StatelessWidget {
   }
 }
 
+/// Painel inferior contendo a interface para selecionar, criar, editar e excluir categorias.
 class _CategoryPickerSheet extends StatefulWidget {
   const _CategoryPickerSheet({
     required this.selectedCategory,
@@ -139,6 +143,7 @@ class _CategoryPickerSheetState extends State<_CategoryPickerSheet> {
     super.dispose();
   }
 
+  /// Valida e cria uma nova categoria personalizada a partir do texto digitado.
   void _createCategory() {
     final name = _customController.text.trim();
     if (name.isEmpty) {
@@ -283,6 +288,8 @@ class _CategoryPickerSheetState extends State<_CategoryPickerSheet> {
   }
 }
 
+/// Grid (Grade) que exibe as opções de categoria em formato de cartões interativos.
+/// Suporta clique simples para seleção e clique longo para opções de edição/exclusão.
 class _CategoryGrid extends StatelessWidget {
   const _CategoryGrid({
     required this.categories,
@@ -298,6 +305,7 @@ class _CategoryGrid extends StatelessWidget {
   final void Function(String, String)? onEditCategory;
   final void Function(String)? onDeleteCategory;
 
+  /// Abre um BottomSheet com as opções de editar ou excluir a categoria.
   void _showCategoryOptions(BuildContext context, String category) {
     showModalBottomSheet(
       context: context,
@@ -327,6 +335,7 @@ class _CategoryGrid extends StatelessWidget {
     );
   }
 
+  /// Exibe um diálogo de confirmação antes de excluir a categoria.
   void _showDeleteConfirm(BuildContext context, String category) {
     showDialog(
       context: context,
@@ -351,6 +360,7 @@ class _CategoryGrid extends StatelessWidget {
     );
   }
 
+  /// Exibe um diálogo com campo de texto para renomear uma categoria.
   void _showEditCategoryDialog(BuildContext context, String category) {
     final controller = TextEditingController(text: category);
     showDialog(
